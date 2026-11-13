@@ -23,7 +23,6 @@ namespace LearnGPT.Api.Services
         public async Task<bool> RegisterUser(
             string name, string email, string password)
         {
-            // Step 1: Check whether the email already exists
             email = email.Trim().ToLowerInvariant();
 
             bool emailExists = await _context.Users
@@ -34,25 +33,21 @@ namespace LearnGPT.Api.Services
                 return false;
             }
 
-            // Step 2: Create the user
             var user = new User
             {
                 Name = name.Trim(),
                 Email = email
             };
 
-            // Step 3: Hash the password
             string passwordHash =
                 _passwordHasher.HashPassword(user, password);
 
-            // Step 4: Create the user's credential
             user.UserCredential = new UserCredential
             {
                 PasswordHash = passwordHash,
                 User = user
             };
 
-            // Step 5: Save the user and credential
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
@@ -65,7 +60,7 @@ namespace LearnGPT.Api.Services
 
             var user = await _context.Users
                 .Include(u => u.UserCredential)
-                .FirstOrDefaultAsync(u => u.Email == email);
+                .FirstOrDefaultAsync(u => u.Email == email && !u.IsDeleted);
 
             if (user == null || user.UserCredential == null)
             {

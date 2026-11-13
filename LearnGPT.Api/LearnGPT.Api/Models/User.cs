@@ -6,6 +6,9 @@
         public string Name { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string Role { get; set; } = "User";
+
+        public bool IsDeleted { get; set; } = false;
+
         public UserCredential? UserCredential { get; set; }
     }
 
