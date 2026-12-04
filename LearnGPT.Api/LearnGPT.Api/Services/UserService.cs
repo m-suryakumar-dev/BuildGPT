@@ -18,6 +18,7 @@ namespace LearnGPT.Api.Services
         {
             return await _context.Users
                 .AsNoTracking()
+                .Where(user => !user.IsDeleted)
                 .Select(user => new UserResponse
                 {
                     Id = user.Id,
@@ -49,15 +50,21 @@ namespace LearnGPT.Api.Services
                 .FirstOrDefaultAsync(u => u.Id == userId);
         }
 
-        public async Task<int> GetTotalUsers()
-        {
-            return await _context.Users.CountAsync();
-        }
-
-        public async Task<int?> GetTotalAdmins()
+        public async Task<int> GetTotalRegularUsers()
         {
             return await _context.Users
-                .CountAsync(user => user.Role == "Admin");
+                .CountAsync(user => !user.IsDeleted && user.Role == "User");
+        }
+        public async Task<int> GetTotalUsers()
+        {
+            return await _context.Users
+                .CountAsync(user => !user.IsDeleted);
+        }
+
+        public async Task<int> GetTotalAdmins()
+        {
+            return await _context.Users
+                .CountAsync(user => user.Role == "Admin" && !user.IsDeleted);
         }
 
 
@@ -100,6 +107,15 @@ namespace LearnGPT.Api.Services
             return true;
         }
 
-        
+        public async Task<AdminDashboardResponse> GetAdminDashboard()
+        {
+           return new AdminDashboardResponse
+           {
+               TotalUsers = await GetTotalUsers(),
+               TotalAdmins = await GetTotalAdmins(),
+               TotalRegularUsers = await GetTotalRegularUsers()
+           };
+        }
+
     }
 }

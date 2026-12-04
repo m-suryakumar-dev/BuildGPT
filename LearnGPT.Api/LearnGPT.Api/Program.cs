@@ -1,3 +1,4 @@
+using LearnGPT.Api.Data;
 using LearnGPT.Api.Models;
 using LearnGPT.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -39,6 +40,38 @@ builder.Services
 
             // Identify which JWT claim represents the user's role
             RoleClaimType = ClaimTypes.Role
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                // 1. Extract the user ID from JWT claims
+                var userIdClaim =
+                    context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? context.Principal?.FindFirst("sub")?.Value;
+
+                // 2. Validate the user ID
+                if (!int.TryParse(userIdClaim, out var userId))
+                {
+                    context.Fail("Invalid user identity.");
+                    return;
+                }
+
+                // 3. Get AppDbContext from Dependency Injection
+                var dbContext = context.HttpContext.RequestServices
+                    .GetRequiredService<AppDbContext>();
+
+                // 4. Find the user in the database
+                var user = await dbContext.Users
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(u => u.Id == userId);
+
+                // 5. Reject missing or deactivated users
+                if (user == null || user.IsDeleted)
+                {
+                    context.Fail("User account is inactive.");
+                }
+            }
         };
     });
 // Add services to the container.

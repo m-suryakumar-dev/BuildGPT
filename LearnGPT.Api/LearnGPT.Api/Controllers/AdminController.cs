@@ -18,28 +18,27 @@ namespace LearnGPT.Api.Controllers
         }
 
         [HttpGet("dashboard")]
+     
         public async Task<IActionResult> GetDashboard()
         {
-            var totalUsers = await _userService.GetTotalUsers();
-            var totalAdmins = await _userService.GetTotalAdmins();
+            var dashboard = await _userService.GetAdminDashboard();
 
             return Ok(new
             {
                 message = "Welcome to the LearnGPT Admin Dashboard!",
-                totalUsers,
-                totalAdmins,
+                dashboard,
                 isAuthenticated = User.Identity?.IsAuthenticated
             });
         }
 
-        [Authorize(Roles = "Admin")]
+        
         [HttpGet("users")]
         public async Task<IActionResult> GetAllUsers()
         {
             var users = await _userService.GetAllUsers();
 
             return Ok(users);
-        }
+        }   
 
         [HttpGet("users/{id:int}")]
         public async Task<IActionResult> GetUserById(int id)
