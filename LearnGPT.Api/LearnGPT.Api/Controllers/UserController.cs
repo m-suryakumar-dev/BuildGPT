@@ -9,6 +9,7 @@ namespace LearnGPT.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly UserService _userService;
@@ -19,7 +20,6 @@ namespace LearnGPT.Api.Controllers
         }
 
 
-        [Authorize]
         [HttpGet("my-profile")]
         public IActionResult GetMyProfile()
         {
@@ -82,7 +82,6 @@ namespace LearnGPT.Api.Controllers
             });
         }
 
-        [Authorize]
         [HttpPut("profile")]
         public async Task<IActionResult> UpdateUserDetails(
                         UpdateUserRequest updateUserRequest)
@@ -124,7 +123,6 @@ namespace LearnGPT.Api.Controllers
             }
         }
 
-        [Authorize]
         [HttpDelete("profile")]
         public async Task<IActionResult> DeleteUserProfile()
         {

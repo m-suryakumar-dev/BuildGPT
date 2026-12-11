@@ -87,7 +87,7 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuthenticationService>();
 builder.Services.AddScoped<TokenService>();
-
+builder.Services.AddScoped<ConversationService>();
 var app = builder.Build();
 
 

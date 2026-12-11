@@ -2,6 +2,7 @@
 using LearnGPT.Api.DTOs;
 using LearnGPT.Api.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography.Pkcs;
 
 namespace LearnGPT.Api.Services
 {
@@ -104,6 +105,14 @@ namespace LearnGPT.Api.Services
                 return false;
             user.IsDeleted = true;
             await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteUserRecord(int userId)
+        {
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == userId);
+             // we use permanent deletion later.
             return true;
         }
 

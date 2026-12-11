@@ -10,6 +10,8 @@
         public bool IsDeleted { get; set; } = false;
 
         public UserCredential? UserCredential { get; set; }
+
+        public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
     }
 
 }
