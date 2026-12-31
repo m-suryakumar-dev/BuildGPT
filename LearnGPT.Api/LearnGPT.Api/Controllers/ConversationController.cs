@@ -1,9 +1,10 @@
 ﻿
-using System.Security.Claims;
+using LearnGPT.Api.Authorization;
 using LearnGPT.Api.DTOs;
 using LearnGPT.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace LearnGPT.Api.Controllers
 {
@@ -13,11 +14,12 @@ namespace LearnGPT.Api.Controllers
     public class ConversationController : ControllerBase
     {
         private readonly ConversationService _conversationService;
-
+        private readonly IAuthorizationService _authorizationService;
         public ConversationController(
-            ConversationService conversationService)
+            ConversationService conversationService, IAuthorizationService authorizationService)
         {
             _conversationService = conversationService;
+            _authorizationService = authorizationService;
         }
 
         [HttpPost]
@@ -68,17 +70,41 @@ namespace LearnGPT.Api.Controllers
 
 
         [HttpDelete("{id}")]
-        [Authorize]
         public async Task<IActionResult> DeleteConversation(int id)
         {
-            var userId = User.FindFirst(
-                ClaimTypes.NameIdentifier)?.Value;
+            // 1. Extract authenticated user's ID
+            var userIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? User.FindFirst("sub")?.Value;
 
-            if (!int.TryParse(userId, out var currentUserId))
+            if (!int.TryParse(userIdClaim, out var currentUserId))
             {
                 return Unauthorized();
             }
 
+            // 2. Retrieve the actual conversation resource
+            var conversation =
+                await _conversationService.GetConversationByIdAsync(id);
+
+            if (conversation == null)
+            {
+                return NotFound();
+            }
+
+            // 3. Perform resource-based authorization
+            var authorizationResult =
+                await _authorizationService.AuthorizeAsync(
+                    User,
+                    conversation,
+                    new ConversationOwnerRequirement());
+
+            // 4. Reject unauthorized access
+            if (!authorizationResult.Succeeded)
+            {
+                return NotFound();
+            }
+
+            // 5. Delete the authorized conversation
             var result = await _conversationService
                 .DeleteConversationAsync(id, currentUserId);
 

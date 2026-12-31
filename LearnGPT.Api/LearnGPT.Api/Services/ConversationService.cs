@@ -2,8 +2,7 @@
 using LearnGPT.Api.DTOs;
 using LearnGPT.Api.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
-using System.Security.Cryptography.Pkcs;
+
 
 namespace LearnGPT.Api.Services
 {
@@ -91,6 +90,12 @@ namespace LearnGPT.Api.Services
             await _context.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<Conversation?> GetConversationByIdAsync(int id)
+        {
+            return await _context.Conversations
+                .FirstOrDefaultAsync(c => c.Id == id);
         }
     }
 }
